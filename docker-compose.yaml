@@ -1,0 +1,56 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8
+    env_file: .env
+    environment:
+      CLICKHOUSE_DB: ${MY_APP__CLICKHOUSE__DATABASE}
+      CLICKHOUSE_USER: ${MY_APP__CLICKHOUSE__USER}
+      CLICKHOUSE_PASSWORD: ${MY_APP__CLICKHOUSE__PASSWORD}
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: [ "CMD-SHELL", "clickhouse-client --user ${MY_APP__CLICKHOUSE__USER} --password ${MY_APP__CLICKHOUSE__PASSWORD} --query 'SELECT 1'" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  clickhouse_migrate:
+    build:
+      context: .
+      target: clickhouse_migration
+    environment:
+      DB_HOST: ${MY_APP__CLICKHOUSE__HOST}
+      DB_PORT: ${MY_APP__CLICKHOUSE__PORT}
+      DB_USER: ${MY_APP__CLICKHOUSE__USER}
+      DB_PASSWORD: ${MY_APP__CLICKHOUSE__PASSWORD}
+      DB_NAME: ${MY_APP__CLICKHOUSE__DATABASE}
+    env_file: .env
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: app
+    env_file: .env
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./src
+          target: /app/src
+        - action: rebuild
+          path: ./uv.lock
+
+    ports:
+      - "8000:8000"
+    depends_on:
+      clickhouse_migrate:
+        condition: service_completed_successfully
+
+volumes:
+  clickhouse_data:

@@ -1,0 +1,81 @@
+[project]
+name = "fastapi-clickhouse"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "clickhouse-connect[async]>=0.8.0",
+    "fastapi[standard]>=0.136.3",
+    "pydantic>=2.13.4",
+    "pydantic-settings>=2.14.1",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.16.0",
+    "pre-commit>=4.6.0",
+    "ruff>=0.15.16",
+    { include-group = "migration" },
+]
+migration = [
+    "clickhouse-migrations>=0.9.1",
+]
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+extra_checks = true
+strict = true
+strict_equality_for_none = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["clickhouse_connect.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+src = ["."]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "A",
+    "B",
+    "BLE",
+    "C4",
+    "DJ",
+    "DTZ",
+    "E",
+    "ERA",
+    "F",
+    "FAST",
+    "FBT",
+    "FLY",
+    "FURB",
+    "G",
+    "I",
+    "ICN",
+    "INP",
+    "INT",
+    "ISC",
+    "LOG",
+    "N",
+    "PERF",
+    "PGH",
+    "PIE",
+    "PL",
+    "PT",
+    "PTH",
+    "RET",
+    "RSE",
+    "RUF",
+    "S",
+    "SIM",
+    "SLOT",
+    "T10",
+    "T20",
+    "TID",
+    "TRY",
+    "UP",
+    "W",
+]
+ignore = ["E501", "B008", "C901", "W191", "RUF001", "RUF002", "RUF003", "UP040"]
